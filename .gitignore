@@ -1,0 +1,27 @@
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node / dependências locais (caso adicionadas futuramente)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Python / servidor local
+__pycache__/
+*.py[cod]
+
+# Arquivos temporários e logs
+*.log
+*.tmp
+.env
+.env.local

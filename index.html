@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fruit Ninja - Base</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-container" data-mode="mouse">
+    <!-- Fundo de câmera no Modo Visão Computacional -->
+    <video id="webcam-video" autoplay playsinline muted></video>
+
+    <!-- Tela Inicial -->
+    <section id="start-screen" class="screen active">
+      <div class="panel start-panel">
+        <div class="start-top-row">
+          <div class="badge">DOJO HTML5</div>
+          <div class="coin-pill">🪙 <span id="start-coins">0</span> moedas</div>
+        </div>
+        <h1 class="game-title">FRUIT <span>NINJA</span></h1>
+        <p id="start-subtitle" class="subtitle">
+          Segure o clique do mouse e deslize para ativar a lâmina e cortar as frutas.
+          Não deixe nenhuma fruta cair e desvie das bombas!
+        </p>
+
+        <div class="mode-selector" role="group" aria-label="Modo de controle">
+          <button id="mode-mouse-btn" class="mode-btn active" type="button" data-mode="mouse">
+            🖱️ Mouse / Toque
+          </button>
+          <button id="mode-camera-btn" class="mode-btn" type="button" data-mode="camera">
+            📷 Câmera (Mão)
+          </button>
+        </div>
+
+        <div id="camera-status-box" class="camera-status-box hidden">
+          <div id="camera-status-text">📷 Iniciando webcam...</div>
+          <div class="thumbs-progress">
+            <div id="start-thumbs-bar" class="thumbs-progress-fill"></div>
+          </div>
+        </div>
+
+        <ul class="rules-list">
+          <li><strong>Mouse ou Câmera:</strong> clique segurado ou <strong>☝️ dedo levantado</strong> corta; <strong>✊ mão fechada</strong> para</li>
+          <li><strong>Combo e Gigante:</strong> corte 3+ juntas para bônus; acerte vários cortes na fruta gigante</li>
+          <li><strong>Power-ups:</strong> estrela <strong>2X</strong> dobra pontos; gelo ativa <strong>Câmera Lenta</strong></li>
+          <li><strong>Lojinha e Joinha:</strong> 1 ponto = 1 moeda; no modo câmera, <strong>👍 joinha</strong> inicia e recomeça</li>
+        </ul>
+
+        <div class="start-actions">
+          <button id="play-btn" class="btn btn-primary" type="button">
+            Jogar
+          </button>
+          <button id="open-shop-start-btn" class="btn btn-secondary" type="button">
+            🛒 Lojinha
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tela de Jogo -->
+    <section id="game-screen" class="screen">
+      <header class="hud">
+        <div class="hud-box score-box">
+          <span class="hud-label">Placar</span>
+          <strong id="score-value">0</strong>
+        </div>
+
+        <div class="hud-box best-box">
+          <span class="hud-label">Recorde</span>
+          <strong id="best-value">0</strong>
+        </div>
+
+        <div class="hud-box coins-box">
+          <span class="hud-label">Moedas</span>
+          <strong id="hud-coins">0</strong>
+        </div>
+
+        <div class="hud-box lives-box">
+          <span class="hud-label">Vidas</span>
+          <div id="lives-display" class="lives-display" aria-label="Vidas restantes">
+            <span class="life-icon active">✖</span>
+            <span class="life-icon active">✖</span>
+            <span class="life-icon active">✖</span>
+          </div>
+        </div>
+
+        <button id="sound-btn" class="hud-box sound-btn" type="button" aria-label="Alternar som">
+          <span class="hud-label">Som</span>
+          <strong id="sound-status">🔊</strong>
+        </button>
+      </header>
+
+      <!-- Indicadores de Power-Ups ativos e Gesto da Câmera -->
+      <div id="powerups-bar" class="powerups-bar" aria-live="polite">
+        <div id="gesture-pill" class="powerup-pill gesture hidden">
+          <div class="powerup-pill-top">
+            <span id="gesture-status-text">🖐️ Mostre a mão</span>
+          </div>
+        </div>
+        <div id="powerup-double-pill" class="powerup-pill double hidden">
+          <div class="powerup-pill-top">
+            <span>★ 2X Pontos</span>
+            <strong id="powerup-double-time">0.0s</strong>
+          </div>
+          <div class="powerup-progress">
+            <div id="powerup-double-bar" class="powerup-progress-fill"></div>
+          </div>
+        </div>
+        <div id="powerup-slow-pill" class="powerup-pill slow hidden">
+          <div class="powerup-pill-top">
+            <span>❄ Câmera Lenta</span>
+            <strong id="powerup-slow-time">0.0s</strong>
+          </div>
+          <div class="powerup-progress">
+            <div id="powerup-slow-bar" class="powerup-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Painel de Game Over -->
+      <div id="gameover-overlay" class="overlay hidden">
+        <div class="panel gameover-panel">
+          <h2 class="gameover-title">GAME OVER</h2>
+          <p id="gameover-reason" class="gameover-reason">
+            Suas vidas acabaram!
+          </p>
+
+          <div class="final-stats">
+            <div class="stat-item">
+              <span>Pontuação final</span>
+              <strong id="final-score">0</strong>
+            </div>
+            <div class="stat-item">
+              <span>Melhor pontuação</span>
+              <strong id="final-best">0</strong>
+            </div>
+            <div class="stat-item full-span">
+              <span>Moedas acumuladas</span>
+              <strong>🪙 <span id="final-coins">0</span></strong>
+            </div>
+          </div>
+
+          <div id="gameover-camera-hint" class="camera-status-box hidden">
+            <div id="gameover-thumbs-text">👍 Faça joinha para recomeçar!</div>
+            <div class="thumbs-progress">
+              <div id="gameover-thumbs-bar" class="thumbs-progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="gameover-actions">
+            <button id="restart-btn" class="btn btn-primary" type="button">
+              Recomeçar
+            </button>
+            <button id="open-shop-gameover-btn" class="btn btn-secondary" type="button">
+              🛒 Lojinha
+            </button>
+            <button id="menu-btn" class="btn btn-secondary" type="button">
+              Tela Inicial
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modal da Lojinha -->
+    <div id="shop-overlay" class="overlay hidden">
+      <div class="panel shop-panel">
+        <div class="shop-header">
+          <div>
+            <h2>🛒 Lojinha Ninja</h2>
+            <p class="shop-subtitle">Desbloqueie cenários, sets de frutas e lâminas</p>
+          </div>
+          <div class="shop-header-right">
+            <div class="coin-pill">🪙 <span id="shop-coins">0</span></div>
+            <button id="close-shop-btn" class="close-shop-btn" type="button" aria-label="Fechar lojinha">✕</button>
+          </div>
+        </div>
+
+        <div class="shop-tabs" role="tablist">
+          <button class="shop-tab active" data-category="backgrounds" type="button">Backgrounds</button>
+          <button class="shop-tab" data-category="fruitSets" type="button">Sets de Frutas</button>
+          <button class="shop-tab" data-category="blades" type="button">Lâminas</button>
+        </div>
+
+        <div id="shop-items-grid" class="shop-items-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <script src="java.js"></script>
+</body>
+</html>
